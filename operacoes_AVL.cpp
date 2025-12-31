@@ -6,28 +6,25 @@
  *
  */
 
-// Bibliotecas
 #include <iostream>
-#include <cstdlib>
-#include <cstdio>
-
-// Classes
+#include <chrono>  
+#include <iomanip> 
+#define MAX 100
 
 /**
  * @class No
  * @brief Classe que representa um nó em uma árvore AVL.
  * 
- * A classe No encapsula os atributos e métodos necessários para a manipulação de um nó em uma árvore AVL,
- * incluindo a gestão de seus filhos, altura e fator de balanceamento. 
+ * A classe No encapsula os atributos e métodos necessários para a manipulação de um nó em uma árvore AVL, incluindo a gestão de seus filhos, altura e fator de balanceamento. 
+ *
+ * @details Cada Nó é um produto dotado de código e sua altura na árvore. Além disso, cada nó possui um ponteiro para o nó pai, um para o nó à esquerda e outro para o nó à direita.
  */
-class No {
-
+class No 
+{
     friend class AVL;
 
-/**
- * @brief Cada Nó é um produto dotado de código e sua altura na árvore. Além disso, cada nó possui um ponteiro para o nó pai, um para o nó à esquerda e outro para o nó à direita.
- */
 private:
+
     int codigo;
     int altura;
     No *mae;
@@ -37,7 +34,7 @@ private:
 public:
     
     /**
-     * @brief Construtor de um nó atribuindo o código e altura, além do estado do ponteiro da mãe, filho esquerdo e direito.
+     * @brief Construtor da classe No.
      * @param codigo Código do nó.
      */
     No(const int codigo) : 
@@ -49,10 +46,18 @@ public:
     {}
 
     /**
+     * @brief Destrutor da classe No.
+     * @param x Ponteiro para o nó a ser destruído.
+     */
+    ~No(){
+    };
+
+
+    /**
      * @brief Escreve o código do nó com um espaço como separador padrão.
      * @param sep Separador a ser utilizado após o código do nó.
      */
-    void escreve(const char *sep = "") {
+    void escreve(const char *sep = ">> ") const {
         
         std::cout << codigo << sep;
         
@@ -86,10 +91,12 @@ public:
     /**
      * @brief Retorna o fator de balanceamento do nó.
      * @return Fator de balanceamento do nó.
+     * @details O fator de balanceamento é a diferença entre a altura da subárvore esquerda e a altura da subárvore direita.
+     * @details se a altura da subárvore esquerda não for nula, retorna a altura, senão, retorna -1
      */
     inline int bal() {
 
-        // Altura da subárvore esquerda: se a altura não for nula, retorna a altura, senão, retorna -1
+        // Altura da subárvore esquerda
         int alt_esq = esq ? esq->altura : -1;
         
         // Altura da subárvore direita
@@ -120,14 +127,13 @@ public:
  * @class AVL
  * @brief Classe que representa uma árvore AVL (árvore binária de busca auto-balanceada).
  * 
- * A árvore AVL mantém seu balanceamento realizando rotações durante inserções e remoções.
- * Isso garante que a árvore permaneça balanceada, proporcionando complexidade de tempo O(log n) para operações de busca, inserção e remoção.
+ * @details A árvore AVL mantém seu balanceamento realizando rotações durante inserções e remoções. Isso garante que a árvore permaneça balanceada, proporcionando complexidade de tempo O(log n) para operações de busca, inserção e remoção.
  */
 class AVL
 {
 private:
     
-    No *raiz; ///< Ponteiro para o nó raiz da árvore AVL.
+    No *raiz; 
 
     /**
      * @brief Insere um nó na árvore AVL.
@@ -136,35 +142,47 @@ private:
      */
     void insere(No *z) {
         
-        
+        // Auxiliares
         No *y = nullptr;
         No *x = raiz;
 
+
         while (x != nullptr) {
+            
+            // Aponta para o nó atual
             y = x;
+
+            // Verifica se z é menor que a raiz
             if (z->codigo < x->codigo) 
                 x = x->esq;
             else 
                 x = x->dir;
         }
 
+        // Definição da mãe de z
         z->mae = y;
+
+        // Se a árvore estiver vazia, z é a raiz
         if (y == nullptr) 
             raiz = z;
         else 
+            // Verifica se z é menor que o auxiliar
             if (z->codigo < y->codigo) 
                 y->esq = z;
             else 
                 y->dir = z;
 
-        // Ajusta os fatores de balanceamento
+        // Verifica se z é raiz
         if (z->eh_raiz())
             return;
         
-        do { // o laço inicia subindo imediatamente para a mãe do nó inserido
+        // Ajusta o balanceamento da árvore
+        do { 
             z = z->mae;
             z = ajusta_balanceamento(z, true);
-        } while (!z->eh_raiz() and z->bal() != 0);
+        } while (
+            !z->eh_raiz() and z->bal() != 0
+        );
     };
 
     /**
@@ -175,9 +193,10 @@ private:
      * @return Ponteiro para o nó com a chave especificada, ou nullptr se não encontrado.
      */
     No *busca(No *x, int k) {
-        
+        // Caso o nó inicial seja nulo ou a chave seja igual à chave do nó
         if (x == nullptr || x->codigo == k)
             return x;
+        // Caso a chave seja menor que a chave do nó, busca à esquerda
         if (k < x->codigo) 
             return busca(x->esq, k);
         else
@@ -191,6 +210,7 @@ private:
      * @return Ponteiro para o nó com a chave mínima.
      */
     No *minimo(No *x) {
+        // Enquanto houver um nó à esquerda, o nó atual é substituído pelo filho esquerdo
         while (x->esq != nullptr) 
             x = x->esq;
         return x;
@@ -203,6 +223,7 @@ private:
      * @return Ponteiro para o nó com a chave máxima.
      */
     No *maximo(No *x) {
+        // Enquanto houver um nó à direita, o nó atual é substituído pelo filho direito
         while (x->dir != nullptr) 
             x = x->dir;
         return x;
@@ -223,7 +244,9 @@ private:
         else 
             u->mae->dir = v;
         
+        // Se houver um nó v
         if (v != nullptr) 
+            // O nó v recebe a mãe do nó u
             v->mae = u->mae;
     };
 
@@ -242,7 +265,7 @@ private:
         // Obtém o balanceamento do nó
         int balance = p->bal();
 
-        // Caso 1: Se o balanceamento for 2, o nó está desbalanceado para a direita | Rotação à direita ou dupla à direita.
+        // Caso 1: Se o balanceamento de p for 2, o nó está desbalanceado para a esquerda | Rotação à direita ou dupla à direita.
         if (balance == 2) {
 
             // Se o fator de balanceamento do filho esquerdo for maior ou igual a zero
@@ -250,14 +273,14 @@ private:
                 
                 // Caso 1.1: Rotação à direita  
                 if (girou) 
-                    std::cout << ">> Rotação direita (Caso 1.1)\n";
+                    // std::cout << ">> Rotação direita (Caso 1.1)\n";
                 rotacao_dir(p);
 
             } else { // Se o fator de balanceamento do filho esquerdo for menor que zero
                 
                 // Caso 1.2: Rotação dupla direita
                 if (girou) 
-                    std::cout << ">> Rotação dupla direita (Caso 1.2)\n";
+                    // std::cout << ">> Rotação dupla direita (Caso 1.2)\n";
                 rotacao_dupla_dir(p);
 
             }
@@ -267,7 +290,7 @@ private:
 
         } else
             
-            // Caso 2: Se o balanceamento for -2, o nó está desbalanceado para a esquerda | Rotação à esquerda ou dupla à esquerda.
+            // Caso 2: Se o balanceamento for -2, o nó está desbalanceado para a direita | Rotação à esquerda ou dupla à esquerda.
             if (balance == -2) {
                 
                 // Se o fator de balanceamento do filho direito for menor ou igual a zero
@@ -275,14 +298,14 @@ private:
 
                     // Caso 2.1: Rotação à esquerda
                     if (girou) 
-                        std::cout << ">> Rotação esquerda (Caso 2.1)\n";
+                        // std::cout << ">> Rotação esquerda (Caso 2.1)\n";
                     rotacao_esq(p);
                 
                 } else { // Se o fator de balanceamento do filho direito for maior que zero
                     
                     // Caso 2.2: Rotação dupla esquerda
                     if (girou) 
-                        std::cout << ">> Rotação dupla esquerda (Caso 2.2)\n";
+                        // std::cout << ">> Rotação dupla esquerda (Caso 2.2)\n";
                     rotacao_dupla_esq(p);
                 }
                 // Atualiza o nó mãe
@@ -311,14 +334,14 @@ private:
         else {
             
             if (z->dir == nullptr) { 
-                printf("<< Remoção 2o caso\n");
+                // printf("<< Remoção 2o caso\n");
                 p = z->mae; 
                 transplante(z, z->esq);
             }
             else { 
                 No *y = minimo(z->dir);
             
-                printf("<< Remoção 3o caso (a) ");
+                // printf("<< Remoção 3o caso (a) ");
                 if (y->mae != z) { 
                     printf("+ (b)\n");
                     p = y->mae; 
@@ -473,14 +496,19 @@ private:
 
     /**
      * @brief Une duas árvores AVL.
-     * 
+     *
      * @param x Ponteiro para o nó raiz da árvore a ser unida.
+     * @param destino Referência para a árvore AVL onde o resultado será armazenado.
      */
-    void uniao(No *x) {
-        if (x != nullptr) {
-            insere(x->codigo);  // Insere o código do nó atual na árvore AVL
-            uniao(x->esq);      // Chama recursivamente para o filho esquerdo
-            uniao(x->dir);      // Chama recursivamente para o filho direito
+    void uniao(No *x, AVL &destino)
+    {
+        if (x != nullptr)
+        {
+            // Insere o código do nó atual na árvore de destino
+            destino.insere(x->codigo);
+            // Chama recursivamente para o filho esquerdo e direito
+            uniao(x->esq, destino);
+            uniao(x->dir, destino);
         }
     };
 
@@ -489,15 +517,15 @@ private:
      * 
      * @param x Ponteiro para o nó raiz da primeira árvore.
      * @param T2 Referência para a segunda árvore AVL.
-     * @param resultado Referência para a árvore AVL onde o resultado será armazenado.
+     * @param T3 Referência para a árvore AVL onde o resultado será armazenado.
      */
-    void intersecao(No *x, AVL &T2, AVL &resultado) {
+    void intersecao(No *x, AVL &T2, AVL &T3) {
         if (x != nullptr) {
             if (T2.busca(x->codigo) != nullptr) 
-                resultado.insere(x->codigo);
+                T3.insere(x->codigo);
             
-            intersecao(x->esq, T2, resultado);
-            intersecao(x->dir, T2, resultado);
+            intersecao(x->esq, T2, T3);
+            intersecao(x->dir, T2, T3);
         }
     };
 
@@ -510,46 +538,43 @@ private:
      */
     void busca_intervalo(No *x, int min, int max) {
         
-        if (x == nullptr) return;
+        // Verifica se existe um nó
+        if (x == nullptr) {
+            return;
+        }
 
+        
+        // Verifica se o nó à esquerda está dentro do intervalo
+        if (x->codigo > min) {
+            busca_intervalo(x->esq, min, max);
+        }
+
+        // Percorre nó por nó e verifica se ele está dentro do intervalo, caso esteja, imprime o código
         if (x->codigo >= min && x->codigo <= max) {
             x->escreve("\n");
         }
-        
-        if (x->codigo > min) busca_intervalo(x->esq, min, max);
-        if (x->codigo < max) busca_intervalo(x->dir, min, max);
+
+        // Verifica se o nó à direita está dentro do intervalo
+        if (x->codigo < max) {
+            busca_intervalo(x->dir, min, max);
+        }
     };
-
-    /**
-     * @brief Copia uma string para outra.
-     * @param destino Ponteiro para a string de destino.
-     * @param origem Ponteiro para a string de origem.
-     */
-    void copia_string(char* destino, const char* origem) const {
-        while (*origem) {
-            *destino++ = *origem++;
-        }
-        *destino = '\0';
-    }
-
-    /**
-     * @brief Concatena uma string a outra.
-     * @param destino Ponteiro para a string de destino.
-     * @param origem Ponteiro para a string de origem.
-     */
-    void concatena_string(char* destino, const char* origem) const {
-        while (*destino) {
-            destino++;
-        }
-        copia_string(destino, origem);
-    }
     
 
 public:
     /**
      * @brief Construtor padrão para a árvore AVL.
      */
-    AVL();
+    AVL() {
+        raiz = nullptr;
+    };
+
+    /**
+     * @brief Destrutor para a árvore AVL.
+     */
+    ~AVL() {
+        limpa();
+    };
 
     /**
      * @brief Construtor de cópia para a árvore AVL.
@@ -560,10 +585,6 @@ public:
         copia(outro);
     };
 
-    /**
-     * @brief Destrutor para a árvore AVL.
-     */
-    ~AVL();
 
     /**
      * @brief Operador de atribuição para a árvore AVL.
@@ -685,22 +706,25 @@ public:
 
     /**
      * @brief Une a árvore AVL atual com outra árvore AVL.
-     * 
+     *
      * @param T Referência para a árvore AVL a ser unida.
+     * @param destino Referência para a árvore AVL onde o resultado será armazenado.
      */
-    void uniao(AVL &T) {
-        uniao(T.raiz);
-    };
+    void uniao(AVL &T, AVL &destino)
+    {
+        uniao(this->raiz, destino);
+        uniao(T.raiz, destino);
+    }
 
     /**
      * @brief Intersecciona duas árvores AVL e armazena o resultado em uma terceira árvore.
      * 
      * @param T1 Referência para a primeira árvore AVL.
      * @param T2 Referência para a segunda árvore AVL.
-     * @param resultado Referência para a árvore AVL onde o resultado será armazenado.
+     * @param T3 Referência para a árvore AVL onde o resultado será armazenado.
      */
-    void intersecao(AVL &T1, AVL &T2, AVL &resultado) {
-        intersecao(T1.raiz, T2, resultado);
+    void intersecao(AVL &T1, AVL &T2, AVL &T3) {
+        intersecao(T1.raiz, T2, T3);
     };
 
     /**
@@ -719,7 +743,7 @@ public:
      * @param prefixo A string de prefixo para formatar a saída.
      * @param x Ponteiro para o nó de onde a escrita começa.
      */
-    void escreve(const char* prefixo = "", No* x = nullptr, bool isLeft = true) const {
+    void escreve(const char* prefixo = "", No* x = nullptr, bool isLeft = true) {
         if (x != nullptr) {
             std::cout << prefixo;
             std::cout << (isLeft ? "├── " : "└── ");
@@ -744,92 +768,348 @@ public:
             escreve(novoPrefixoDir, x->dir, false);
         }
     };
-};
-
-int main(void) {
-
-    // Criação de três Bancos de Dados AVL
-    AVL T1, T2, intersecao_T1_T2;
-
-    // Conjunto de códigos de produtos
-    int v1[] = {33, 5, 10, 21, 20, 23, 18, 16, 19, 15, 17, 22, 14};
-    int v2[] = {3, 0, 10, 21, 20, 23, 18, 16, 19, 15, 25, 26, 13};
-
-    /* 
-        Operações Básicas 
-    */
-    // Insere produtos de v1 em T1
-    printf("## Inserção de produtos\n\n");
-    printf("T1:\n");
-    for (const auto &x : v1) {
-        printf("\nInserindo %d...\n", x);
-        T1.insere(x); 
-        printf("T:\n");
-        T1.escreve("", T1.get_raiz());
+    /**
+     * @brief Copia uma string para outra.
+     * @param destino Ponteiro para a string de destino.
+     * @param origem Ponteiro para a string de origem.
+     */
+    void copia_string(char *destino, const char *origem) {
+        while (*origem)
+        {
+            *destino++ = *origem++;
+        }
+        *destino = '\0';
     }
 
-    // Busca de produtos em T1
-    // printf("\n## Busca de produtos\n\n");
-    // int valor_busca;
+    /**
+     * @brief Concatena uma string a outra.
+     * @param destino Ponteiro para a string de destino.
+     * @param origem Ponteiro para a string de origem.
+     */
+    void concatena_string(char *destino, const char *origem) {
+        while (*destino)
+        {
+            destino++;
+        }
+        copia_string(destino, origem);
+    };
+};
 
-    // printf("Insira um valor para buscar na árvore T1: ");
-    // scanf("%d", &valor_busca);
 
-    // printf("Buscando %d...\n", valor_busca);
-    // No *n = T1.busca(valor_busca);
-    // if (n != nullptr) {
-    //     printf("Encontrado: ");
-    //     n->escreve("\n");
-    // } else {
-    //     printf("Não encontrado.\n");
-    // }
+/**
+ * @brief Conta o número de linhas em um arquivo de texto.
+ * 
+ * @param filename O nome do arquivo de texto.
+ * @return O número de linhas no arquivo.
+ */
+int contar_linhas(const char *filename)
+{
+    FILE *file = fopen(filename, "r");
+    if (file == NULL)
+    {
+        std::cerr << "Erro ao abrir o arquivo: " << filename << std::endl;
+        exit(EXIT_FAILURE);
+    }
 
-    // // Remove produtos de v1 em T1
-    // printf("\n## Remoção de produtos\n\n");
-    // printf("T1:\n");
-    // T1.escreve();
-    // for (const auto &x : v1) {
-    //     printf("\nRemovendo %d...\n", x);
-    //     T1.remove(x);
-    //     printf("T:\n");
-    //     T1.escreve("", T1.get_raiz());
-    // }
+    int linhas = 0;
+    char ch;
+    while ((ch = fgetc(file)) != EOF)
+    {
+        if (ch == '\n')
+        {
+            linhas++;
+        }
+    }
+
+    if (ferror(file))
+    {
+        std::cerr << "Erro de leitura no arquivo: " << filename << std::endl;
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+
+    fclose(file);
+    return linhas;
+}
+
+/**
+ * @brief Lê um arquivo de texto e retorna um vetor de inteiros.
+ * 
+ * @param filename O nome do arquivo de texto.
+ * @return Um vetor de inteiros lidos do arquivo.
+ */
+void ler_arquivo(const char *filename, int valores[], int &tamanho)
+{
+    tamanho = contar_linhas(filename);
+    if (tamanho > MAX)
+    {
+        std::cerr << "O arquivo contém mais elementos do que o tamanho máximo permitido ("
+                  << MAX << "). Redefina o limite.\n";
+        exit(EXIT_FAILURE);
+    }
+
+    FILE *file = fopen(filename, "r");
+    if (file == NULL)
+    {
+        std::cerr << "Erro ao abrir o arquivo: " << filename << std::endl;
+        exit(EXIT_FAILURE);
+    }
+
+    // Lê os valores do arquivo
+
     
-    // /* 
-    //     Operações Avançadas 
-    // */
-    // // União de T1 e T2
-    // printf("\n## União de T1 e T2\n\n");
-    // printf("T1:\n");
-    // T1.escreve("", T1.get_raiz());
-    // printf("T2:\n");
-    // T2.escreve("", T2.get_raiz());
-    // printf("T1 U T2:\n");
-    // T1.uniao(T2);  // Une T2 em T1
-    // T1.escreve("", T1.get_raiz());  // Imprime T1 com a união
-    
-    // // Interseção de T1 e T2
-    // printf("\n## Interseção de T1 e T2\n\n");
-    // printf("T1:\n");
-    // T1.escreve("", T1.get_raiz());
-    // printf("T2:\n");
-    // T2.escreve("", T2.get_raiz());
-    // printf("T1 ∩ T2:\n");
-    // intersecao_T1_T2.intersecao(T1, T2, intersecao_T1_T2);
-    // intersecao_T1_T2.escreve("", intersecao_T1_T2.get_raiz());  // Imprime a árvore resultante da interseção   
-    
-    // // Busca de elementos em um intervalo de T1 ou T2
-    // printf("\n## Busca de produtos em um intervalo de T2\n\n");
-    // int valor_min, valor_max;
+    int i = 0;
+    while (fscanf(file, "%d", &valores[i]) != EOF && i < tamanho)
+    {
+        i++;
+    }
 
-    // printf("Insira um valor mínimo para buscar na árvore T2: ");
-    // scanf("%d\n", &valor_min);
-    // printf("Insira um valor máximo para buscar na árvore T2: ");
-    // scanf("%d\n", &valor_max);
+    if (ferror(file))
+    {
+        std::cerr << "Erro de leitura no arquivo: " << filename << std::endl;
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
 
-    // printf("\nBuscando intervalo [%d, %d]...\n", valor_min, valor_max);
-    // printf("T2:\n");
-    // T2.busca_intervalo(valor_min, valor_max);
+    fclose(file);
+}
+
+int main(int argc, char *argv[])
+{
+
+    AVL T1, T2, T3_intersecao, T3_uniao;
+
+    int opcao;
+    do
+    {
+
+        std::cout << "\n## --------- Menu de Opções ---------\n"
+                  << "1: Inserir o código dos itens\n"
+                  << "2: Buscar um item em uma das duas árvores\n"
+                  << "3: Remover um item em uma das duas árvores\n"
+                  << "4: Unir T1 e T2\n"
+                  << "5: Interseccionar T1 e T2\n"
+                  << "6: Buscar elementos em um intervalo\n"
+                  << "7: Sair do programa\n\n"
+                  << ">> Escolha uma opção: ";
+        std::cin >> opcao;
+
+        // Verificar se a entrada falhou devido a dados inválidos
+        if (opcao < 1 || opcao > 7)
+        {
+            std::cerr << "\n\n>> Opção inválida! Tente novamente. <<\n";
+            continue; // Retorna ao menu
+        };
+
+        switch (opcao)
+        {
+        // --------------- Inserção ----------------
+        case 1:
+        {
+            int v1[MAX], v2[MAX];
+            int tamanho_v1, tamanho_v2;
+            char arquivo1[MAX], arquivo2[MAX];
+
+            std::cout << "\nDigite o nome do primeiro arquivo: ";
+            std::cin >> arquivo1;
+            ler_arquivo(arquivo1, v1, tamanho_v1);
+
+            std::cout << "Digite o nome do segundo arquivo: ";
+            std::cin >> arquivo2;
+            ler_arquivo(arquivo2, v2, tamanho_v2);
+
+            std::cout << "\n\n## Inserção de produtos em T1 e T2\n\n";
+            auto start = std::chrono::high_resolution_clock::now(); //medindo inserção T1
+            for (int i = 0; i < tamanho_v1; ++i)
+                T1.insere(v1[i]);
+            auto end = std::chrono::high_resolution_clock::now();
+            std::chrono::duration<double> elapsed = end - start;
+            
+            std::cout << "\n";
+            start = std::chrono::high_resolution_clock::now();  //medindo inserção T2
+            for (int i = 0; i < tamanho_v2; ++i)
+                T2.insere(v2[i]);
+            end = std::chrono::high_resolution_clock::now();
+            elapsed = end - start;
+           
+            std::cout << "T1:\n";
+            T1.escreve("", T1.get_raiz());
+            std::cout << std::fixed << std::setprecision(6)<< "\nTempo de inserção em T1: " << elapsed.count() << " segundos\n";
+            std::cout << "T2:\n";
+            T2.escreve("", T2.get_raiz());
+            std::cout << std::fixed << std::setprecision(6)<< "\nTempo de inserção em T2: " << elapsed.count() << " segundos\n";
+
+            break;
+        }
+
+        // --------------- Busca ----------------
+        case 2:
+        {
+            int valor_busca, arvore;
+            
+            if (!T1.get_raiz() || !T2.get_raiz())
+            {
+                std::cerr << "\n>>> Árvores vazias. Insira elementos primeiro. <<<\n";
+                break;
+            } else {
+                std::cout << "\n\n>> Insira o número da árvore (1 para T1, 2 para T2): ";
+                std::cin >> arvore;
+                std::cout << "\n>>> Insira um valor para buscar: ";
+                std::cin >> valor_busca;
+
+                AVL *tree = (arvore == 1) ? &T1 : &T2;
+
+                auto start = std::chrono::high_resolution_clock::now();
+                No *n = tree->busca(valor_busca);
+                auto end = std::chrono::high_resolution_clock::now();
+                
+                std::chrono::duration<double> elapsed = end - start;
+                std::cout << std::fixed << std::setprecision(6)<< "Tempo de busca: " << elapsed.count() << " segundos\n";
+               
+                if (n != nullptr)
+                {
+                    std::cout << "\nValor " << valor_busca << " encontrado! \n";
+                    tree->escreve("", n);
+                }
+                else
+                {
+                    std::cout << "Não encontrado.\n";
+                }
+                break;
+            }
+
+        }
+
+        // ----------- Remoção ------------
+        case 3:
+        {
+            int valor_remover, arvore;  
+            if (!T1.get_raiz() || !T2.get_raiz())
+            {
+                std::cerr << "\n>>> Árvores vazias. Insira elementos primeiro. <<<\n";
+                break;
+            } else {
+                
+                std::cout << "\nInsira o número da árvore (1 para T1, 2 para T2): ";
+                std::cin >> arvore;
+                
+                std::cout << "\n>> Insira um valor para remover: ";
+                std::cin >> valor_remover;
+
+                AVL *tree = (arvore == 1) ? &T1 : &T2;
+                std::cout << "\nÁrvore antes da remoção:\n\n";
+                tree->escreve("", tree->get_raiz());
+
+                auto start = std::chrono::high_resolution_clock::now();
+                tree->remove(valor_remover);
+                auto end = std::chrono::high_resolution_clock::now();
+                        
+                std::chrono::duration<double> elapsed = end - start;
+                std::cout << std::fixed << std::setprecision(6)<< "Tempo de remoção: " << elapsed.count() << " segundos\n";
+               
+                std::cout << "\nÁrvore após a remoção:\n\n";
+                tree->escreve("", tree->get_raiz());
+                break;
+            }
+
+            break;
+        }
+        
+        // --------------- União ----------------
+        case 4:
+        {
+            std::cout << "\n\n## União de T1 e T2\n";
+            if (!T1.get_raiz() || !T2.get_raiz())
+            {
+                std::cerr << "\n>>> Árvores vazias. Insira elementos primeiro. <<<\n";
+                break;
+            } else {
+                auto start = std::chrono::high_resolution_clock::now();
+                T1.uniao(T2, T3_uniao);
+                auto end = std::chrono::high_resolution_clock::now();
+
+                std::chrono::duration<double> elapsed = end - start;
+                
+               
+                T3_uniao.escreve("", T3_uniao.get_raiz());
+                std::cout << std::fixed << std::setprecision(6)<< "Tempo de união: " << elapsed.count() << " segundos\n";
+                break;
+            }
+        }
+        
+        // ---------------- Interseção ----------------
+        case 5:
+        {
+            std::cout << "\n\n## Interseção de T1 e T2\n";
+            if (!T1.get_raiz() || !T2.get_raiz())
+            {
+                std::cerr << "\n>>> Árvores vazias. Insira elementos primeiro. <<<\n";
+                break;
+            } else {
+                auto start = std::chrono::high_resolution_clock::now();    
+                T3_intersecao.intersecao(T1, T2, T3_intersecao);
+                auto end = std::chrono::high_resolution_clock::now();
+                
+                std::chrono::duration<double> elapsed = end - start;
+                std::cout << std::fixed << std::setprecision(6)<< "Tempo de interseção: " << elapsed.count() << " segundos\n";
+                
+                T3_intersecao.escreve("", T3_intersecao.get_raiz());
+                break;  
+            }
+        }
+
+        // ---------------- Busca em intervalo ----------------
+        case 6:
+        {
+            int valor_min, valor_max, arvore;
+
+     
+            if (!T1.get_raiz() || !T2.get_raiz())
+            {
+                std::cerr << "\n>>> Árvores vazias. Insira elementos primeiro. <<<\n";
+                break;
+            } else {
+                std::cout << "\n\n>> Insira o número da árvore (1 para T1, 2 para T2): ";
+                std::cin >> arvore;
+                
+                std::cout << "\n>>> Insira o valor mínimo: ";
+                std::cin >> valor_min;
+                std::cout << "\n>>> Insira o valor máximo: ";
+                std::cin >> valor_max;
+
+                AVL *tree = (arvore == 1) ? &T1 : &T2;
+
+                auto start = std::chrono::high_resolution_clock::now();
+                tree->busca_intervalo(valor_min, valor_max);
+                auto end = std::chrono::high_resolution_clock::now();
+
+                std::chrono::duration<double> elapsed = end - start;
+                std::cout << std::fixed << std::setprecision(6)<< "Tempo de busca em intervalo: " << elapsed.count() << " segundos\n";
+                break;
+            }
+        }
+        
+        // ------------ Sair ------------
+        case 7:
+        {
+            std::cout << "\n\n>> Saindo do programa >>\n";
+            break;
+        }
+
+        // ---------------- Opção inválida ----------------
+        default:
+        {
+            std::cerr << "\n\n>> Opção inválida! Tente novamente. <<\n";
+        }
+        }
     
+    } while (opcao != 7);
+
+    // Liberar toda memória nas árvores
+    T1.limpa();
+    T2.limpa();
+    T3_intersecao.limpa();
+    T3_uniao.limpa();
+
     return 0;
 }
