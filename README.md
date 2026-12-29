@@ -1,74 +1,54 @@
-# Sistema de Gestão de Inventários
+# estudos/ufms/estrutura_de_dados/gestao_inventarios — Gestão de Inventários
 
-Este trabalho consiste na implementação de um sistema de gestão de inventários utilizando estruturas de dados avançadas. O objetivo é aplicar conceitos de árvores balanceadas (AVL) para gerenciar e organizar os itens de um inventário (árvore) de forma eficiente.
+> Trabalho de Estrutura de Dados (UFMS): gestão de inventários em C, com Dockerfile e Makefile.
 
-## Funcionalidades
-- Adicionar itens ao inventário
-- Buscar itens no inventário
-- Remover itens do inventário
-- Unir dois inventários
-- Interseccionar dois inventários
-- Busca de itens dado um intervalo
+**Status:** `pausado` (trabalho acadêmico concluído) · **Domínio/cliente:** acadêmico (UFMS, Estrutura de Dados) · **Herança:** submódulo de `estudos`
 
-## Como Testar
-1. Clone o repositório para sua máquina local:
+## O que é / Para que serve
 
-- Via HTTPS
+Implementação em C de um sistema de gestão de inventários (disciplina de Estrutura de Dados). Pode ser compilado localmente ou via Docker.
 
-    ```sh
-    git clone https://github.com/budkee/gestao_inventarios.git
-    ```
-    `ou`
+## Features e status
 
-- Via SSH
+- [x] Implementação em C (`main.c`)
+- [x] `Makefile` (`make compile`, `make run`)
+- [x] `Dockerfile` para compilar/executar em container
 
-    ```sh
-    git clone git@github.com:budkee/gestao_inventarios.git
-    ```
+## Stack
 
-2. Navegue até o diretório do projeto:
-   
-    ```sh
-    cd gestao_inventarios
-    ```
+- C (gcc)
+- Docker (imagem base de build C) / Make
 
-3. Compile o código:
-    ```sh
-    g++ -Wall -pedantic -std=c++11 -g -o programa.out operacoes_AVL.cpp
-    ```
-4. Execute o programa:
-    ```sh
-    ./programa.out
-    ```
-5. Siga as instruções exibidas no terminal para interagir com o sistema de gestão de inventários.
+## Como instalar e executar (Docker)
 
-6. Caso queira verificar se existe vazamento de memória com o valgrind e está em um ambiente Linux, execute:
+```sh
+# via Docker
+docker build -t gestao-inventarios .
+docker run --rm -it gestao-inventarios
+```
 
-    ```sh
-    valgrind --leak-check=full --show-reachable=yes --track-fds=yes ./programa.out operacoes_AVL.cpp
-    ```
+Execução local (sem Docker):
 
-7. Também é possível verificar o vazamento com a lib `leaks` do mac:
+```sh
+make compile
+make run
+# ou: gcc -o sistema main.c && ./sistema
+```
 
-    ```sh
-    leaks --atExit -- ./programa.out
-    ```
+## Estrutura do repo
 
-## Estrutura do Projeto
+```text
+gestao_inventarios/
+├── main.c
+├── Dockerfile
+├── makefile
+└── README.md
+```
 
-- `README.md`: Este arquivo, contendo a descrição do projeto e instruções de uso.
-- `operacoes_AVL.cpp`: Código-fonte do programa.
-- `T1.txt` e `T2.txt`: Código das árvores.
-- `Dockerfile`: Imagem (Ubuntu) para teste com o `valgrind`.
+## Pendências / próximos passos
 
-## Requisitos
+- [ ] Confirmar o comando CMD/ENTRYPOINT do Dockerfile (garantir execução interativa quando aplicável).
 
-- G++
-- Sistema operacional Unix-like (Linux, macOS)
+## Links
 
-## Contribuições
-Contribuições são bem-vindas! Sinta-se à vontade para abrir issues e pull requests.
-
-## Licença
-Este projeto está licenciado sob a Licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
-
+- Repositório: https://github.com/budkee/gestao_inventarios
